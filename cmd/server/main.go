@@ -42,7 +42,48 @@ func main() {
 		}
 
 		if r.Method == "POST" {
-			w.Write([]byte("Post received!"))
+			err := r.ParseForm()
+			if err != nil {
+				w.WriteHeader(http.StatusBadRequest)
+				w.Write([]byte(err.Error()))
+				return
+			}
+
+			email := r.FormValue("email")
+			password := r.FormValue("password")
+
+			if email == "" || password == "" {
+				w.WriteHeader(http.StatusBadRequest)
+				w.Write([]byte("email or password is empty"))
+				return
+			}
+
+			var hashedPassword string
+
+			query := `SELECT password FROM users WHERE email = ?`
+
+			err = db.QueryRow(query, email).Scan(&hashedPassword)
+
+			if err != nil {
+				w.WriteHeader(http.StatusUnauthorized)
+				w.Write([]byte("Invalid email or password"))
+				return
+			}
+
+			err = bcrypt.CompareHashAndPassword(
+				[]byte(hashedPassword),
+				[]byte(password),
+			)
+
+			if err != nil {
+				w.WriteHeader(http.StatusUnauthorized)
+				w.Write([]byte("Invalid email or password"))
+				return
+			}
+
+			w.Write([]byte("User logged in successfully!"))
+
+			return
 		}
 
 		w.WriteHeader(http.StatusMethodNotAllowed)
