@@ -38,12 +38,29 @@ func createTables() {
 
 	postsTable := `
 	CREATE TABLE IF NOT EXISTS posts (
-		id TEXT PRIMARY KEY AUTOINCREMENT,
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		user_id INTEGER NOT NULL,
 		title TEXT NOT NULL,
 		content TEXT NOT NULL,
 		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 		FOREIGN KEY (user_id) REFERENCES users(id)
+	);
+	`
+
+	categoryTable := `
+	CREATE TABLE IF NOT EXISTS categories (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT UNIQUE NOT NULL
+	);
+	`
+
+	postCategoryTable := `
+	CREATE TABLE IF NOT EXISTS post_categories (
+		post_id INTEGER NOT NULL,
+		category_id INTEGER NOT NULL,
+		PRIMARY KEY (post_id, category_id),
+		FOREIGN KEY(post_id) REFERENCES posts(id),
+		FOREIGN KEY(category_id) REFERENCES categories(id)
 	);
 	`
 
@@ -58,6 +75,16 @@ func createTables() {
 	}
 
 	_, err = DB.Exec(postsTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	_, err = DB.Exec(categoryTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	_, err = DB.Exec(postCategoryTable)
 	if err != nil {
 		log.Fatal(err)
 	}

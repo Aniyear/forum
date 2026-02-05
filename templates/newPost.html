@@ -1,0 +1,20 @@
+{{define "content"}}
+<a href="/post/new">Create post</a>
+<hr>
+<form method="POST" action="/post/create">
+    <label>Title</label><br>
+    <input type="text" name="title"><br><br>
+
+    <label>Content</label><br>
+    <textarea name="content"></textarea><br><br>
+
+    <label>Categories</label><br>
+    {{range .}}
+    <input type="checkbox" name="categories" value="{{.ID}}">
+    {{.Name}}<br>
+    {{end}}
+    <br>
+
+    <button type="submit">Create</button>
+</form>
+{{end}}

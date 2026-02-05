@@ -19,6 +19,7 @@ func main() {
 	http.HandleFunc("/login", handlers.Login)
 	http.HandleFunc("/logout", handlers.Logout)
 	http.HandleFunc("/profile", handlers.AuthRequired(handlers.ProfileHandler))
+	http.HandleFunc("/posts/new", handlers.AuthRequired(handlers.NewPost))
 	http.HandleFunc("/post/create", handlers.AuthRequired(handlers.CreatePost))
 
 	log.Println("Server started on http://localhost:8080")
