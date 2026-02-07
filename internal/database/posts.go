@@ -1,12 +1,25 @@
 package database
 
-import "forum/internal/models"
+import (
+	"forum/internal/models"
+	"strings"
+)
 
 func GetAllPosts() ([]models.Post, error) {
 	rows, err := DB.Query(`
-		SELECT posts.id, posts.user_id, posts.title, posts.content, users.username, posts.created_at
-		FROM posts
+		SELECT 
+		    posts.id, 
+		    posts.user_id, 
+		    posts.title, 
+		    posts.content, 
+		    users.username, 
+		    posts.created_at,
+		    IFNULL(GROUP_CONCAT(c.name, ','),'')
+		FROM posts 
 		JOIN users ON posts.user_id = users.id
+		LEFT JOIN post_categories pc ON pc.post_id = posts.id
+		LEFT JOIN categories c ON c.id = pc.category_id
+		GROUP BY posts.id
 		ORDER BY posts.created_at DESC
 	`)
 
@@ -18,6 +31,7 @@ func GetAllPosts() ([]models.Post, error) {
 	var posts []models.Post
 	for rows.Next() {
 		var post models.Post
+		var categories string
 
 		err := rows.Scan(
 			&post.ID,
@@ -26,10 +40,22 @@ func GetAllPosts() ([]models.Post, error) {
 			&post.Content,
 			&post.Author,
 			&post.CreatedAt,
+			&categories,
 		)
+
 		if err != nil {
 			return nil, err
 		}
+
+		if categories != "" {
+			names := strings.Split(categories, ",")
+			for _, name := range names {
+				post.Categories = append(post.Categories, models.Category{
+					Name: name,
+				})
+			}
+		}
+
 		posts = append(posts, post)
 	}
 

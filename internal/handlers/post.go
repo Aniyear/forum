@@ -25,7 +25,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 
 	title := r.FormValue("title")
 	content := r.FormValue("content")
-	categories := r.FormValue("categories")
+	categories := r.Form["categories"]
 
 	if title == "" || content == "" {
 		w.WriteHeader(http.StatusBadRequest)
