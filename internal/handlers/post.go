@@ -14,7 +14,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, _ := session.GetUserID(r)
+	userID, _ := session.GetUserID(w, r)
 
 	err := r.ParseForm()
 	if err != nil {

@@ -14,7 +14,7 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, ok := session.GetUserID(r)
+	userID, ok := session.GetUserID(w, r)
 	if !ok {
 		w.WriteHeader(http.StatusUnauthorized)
 		return

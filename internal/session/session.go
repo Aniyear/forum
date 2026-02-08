@@ -44,7 +44,7 @@ func CreateSession(w http.ResponseWriter, r *http.Request, userID int) error {
 	return nil
 }
 
-func GetUserID(r *http.Request) (int, bool) {
+func GetUserID(w http.ResponseWriter, r *http.Request) (int, bool) {
 	cookie, err := r.Cookie("session_id")
 	if err != nil {
 		return 0, false
@@ -64,8 +64,26 @@ func GetUserID(r *http.Request) (int, bool) {
 
 	if time.Now().After(expiresAt) {
 		db.DB.Exec("DELETE FROM sessions WHERE id = ?", cookie.Value)
+
+		http.SetCookie(w, &http.Cookie{
+			Name:   "session_id",
+			Value:  "",
+			Path:   "/",
+			MaxAge: -1,
+		})
 		return 0, false
 	}
+
+	newExpiresAt := time.Now().Add(sessionTTL)
+	db.DB.Exec("UPDATE sessions SET expires_at = ? WHERE id = ?", newExpiresAt, cookie.Value)
+
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session_id",
+		Value:    cookie.Value,
+		Path:     "/",
+		Expires:  newExpiresAt,
+		HttpOnly: true,
+	})
 
 	return userID, true
 }

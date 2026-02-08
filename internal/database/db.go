@@ -54,6 +54,15 @@ func createTables() {
 	);
 	`
 
+	seedCategories := `
+	INSERT OR IGNORE INTO categories (name) VALUES
+		('Go'),
+		('Backend'),
+		('Frontend'),
+		('Database'),
+		('DevOps');
+	`
+
 	postCategoryTable := `
 	CREATE TABLE IF NOT EXISTS post_categories (
 		post_id INTEGER NOT NULL,
@@ -103,6 +112,11 @@ func createTables() {
 	}
 
 	_, err = DB.Exec(categoryTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	_, err = DB.Exec(seedCategories)
 	if err != nil {
 		log.Fatal(err)
 	}

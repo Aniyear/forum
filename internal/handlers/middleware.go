@@ -7,14 +7,8 @@ import (
 
 func AuthRequired(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, ok := session.GetUserID(r)
+		_, ok := session.GetUserID(w, r)
 		if !ok {
-			http.SetCookie(w, &http.Cookie{
-				Name:   "session_id",
-				Value:  "",
-				Path:   "/",
-				MaxAge: -1,
-			})
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}

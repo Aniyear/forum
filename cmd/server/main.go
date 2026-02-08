@@ -3,6 +3,7 @@ package main
 import (
 	db "forum/internal/database"
 	"forum/internal/handlers"
+	"forum/internal/session"
 	"forum/internal/web"
 	"log"
 	"net/http"
@@ -13,6 +14,8 @@ import (
 func main() {
 	db.Init("./forum.db")
 	web.InitTemplates()
+
+	session.CleanSession()
 
 	http.HandleFunc("/", handlers.IndexHandler)
 	http.HandleFunc("/register", handlers.Register)
