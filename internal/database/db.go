@@ -32,7 +32,7 @@ func createTables() {
 	CREATE TABLE IF NOT EXISTS sessions (
 		id TEXT PRIMARY KEY,
 		user_id INTEGER,
-		created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+		expires_at DATETIME DEFAULT CURRENT_TIMESTAMP
 	);
 	`
 

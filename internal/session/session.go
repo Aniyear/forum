@@ -2,19 +2,33 @@ package session
 
 import (
 	db "forum/internal/database"
-	"github.com/google/uuid"
 	"net/http"
+	"time"
+
+	"github.com/google/uuid"
 )
 
-func CreateSession(userID int, w http.ResponseWriter) error {
-	sessionID := uuid.NewString()
+const sessionTTL = 24 * time.Hour
 
-	_, err := db.DB.Exec(
-		"INSERT INTO sessions (id, user_id) VALUES (?, ?)",
-		sessionID,
+func CreateSession(w http.ResponseWriter, r *http.Request, userID int) error {
+	if cookie, err := r.Cookie("session_id"); err == nil {
+		db.DB.Exec(
+			"DELETE FROM sessions WHERE id = ?",
+			cookie.Value,
+		)
+	}
+
+	db.DB.Exec(
+		"DELETE FROM sessions WHERE user_id = ?",
 		userID,
 	)
 
+	sessionID := uuid.New().String()
+	expiresAt := time.Now().Add(sessionTTL)
+
+	_, err := db.DB.Exec(`
+		INSERT INTO sessions (id, user_id, expires_at)
+		VALUES(?,?,?)`, sessionID, userID, expiresAt)
 	if err != nil {
 		return err
 	}
@@ -23,6 +37,7 @@ func CreateSession(userID int, w http.ResponseWriter) error {
 		Name:     "session_id",
 		Value:    sessionID,
 		Path:     "/",
+		Expires:  expiresAt,
 		HttpOnly: true,
 	})
 
@@ -35,29 +50,22 @@ func GetUserID(r *http.Request) (int, bool) {
 		return 0, false
 	}
 
-	var UserID int
+	var userID int
+	var expiresAt time.Time
 
 	err = db.DB.QueryRow(
-		"SELECT user_id FROM sessions WHERE id = ?",
+		"SELECT user_id, expires_at FROM sessions WHERE id = ?",
 		cookie.Value,
-	).Scan(&UserID)
+	).Scan(&userID, &expiresAt)
 
 	if err != nil {
 		return 0, false
 	}
 
-	return UserID, true
-}
-
-func DeleteSession(w http.ResponseWriter, r *http.Request) {
-	cookie, err := r.Cookie("session_id")
-	if err == nil {
+	if time.Now().After(expiresAt) {
 		db.DB.Exec("DELETE FROM sessions WHERE id = ?", cookie.Value)
+		return 0, false
 	}
 
-	http.SetCookie(w, &http.Cookie{
-		Name:   "session_id",
-		Value:  "",
-		Path:   "/",
-		MaxAge: -1})
+	return userID, true
 }

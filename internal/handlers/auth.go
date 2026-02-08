@@ -4,8 +4,9 @@ import (
 	db "forum/internal/database"
 	"forum/internal/session"
 	"forum/internal/web"
-	"golang.org/x/crypto/bcrypt"
 	"net/http"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
 func Register(w http.ResponseWriter, r *http.Request) {
@@ -52,14 +53,27 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		VALUES (?, ?, ?)
 		`
 
-	_, err = db.DB.Exec(query, email, username, hashedPassword)
+	result, err := db.DB.Exec(query, email, username, hashedPassword)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		w.Write([]byte("User already exists"))
 		return
 	}
 
-	w.Write([]byte("User registered successfully"))
+	userID64, err := result.LastInsertId()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	userID := int(userID64)
+
+	err = session.CreateSession(w, r, userID)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func Login(w http.ResponseWriter, r *http.Request) {
@@ -116,16 +130,27 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = session.CreateSession(userID, w)
+	err = session.CreateSession(w, r, userID)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
-	w.Write([]byte("Login successful"))
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func Logout(w http.ResponseWriter, r *http.Request) {
-	session.DeleteSession(w, r)
-	w.Write([]byte("Logged out successfully!"))
+	cookie, err := r.Cookie("session_id")
+	if err == nil {
+		db.DB.Exec("DELETE FROM sessions WHERE id = ?", cookie.Value)
+	}
+
+	http.SetCookie(w, &http.Cookie{
+		Name:   "session_id",
+		Value:  "",
+		Path:   "/",
+		MaxAge: -1,
+	})
+
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
