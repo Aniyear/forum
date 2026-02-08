@@ -8,5 +8,7 @@ type Post struct {
 	Author     string
 	Categories []Category
 	Comments   []Comment
+	Likes      int
+	Dislikes   int
 	CreatedAt  string
 }
