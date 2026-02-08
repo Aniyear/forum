@@ -21,6 +21,7 @@ func main() {
 	http.HandleFunc("/profile", handlers.AuthRequired(handlers.ProfileHandler))
 	http.HandleFunc("/posts/new", handlers.AuthRequired(handlers.NewPost))
 	http.HandleFunc("/post/create", handlers.AuthRequired(handlers.CreatePost))
+	http.HandleFunc("/comment/create", handlers.AuthRequired(handlers.CreateComment))
 
 	log.Println("Server started on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))

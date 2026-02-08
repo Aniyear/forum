@@ -21,10 +21,29 @@
     </p>
     {{end}}
 
+    {{if .Comments}}
+    <div style="margin-left: 20px">
+        <h4>Comments:</h4>
+        {{range .Comments}}
+        <p>
+            <strong>{{.Author}}</strong>:
+            {{.Content}}
+            <small>({{.CreatedAt}})</small>
+        </p>
+        {{end}}
+    </div>
+    {{end}}
+
+
     <small>
         by <strong>{{.Author}}</strong> |
         {{.CreatedAt}}
     </small>
+    <form method="POST" action="/comment/create">
+        <input type="hidden" name="post_id" value="{{.ID}}">
+        <textarea name="content"></textarea><br>
+        <button type="submit">Add comment</button>
+    </form>
 </div>
 {{end}}
 {{else}}

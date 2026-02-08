@@ -56,6 +56,14 @@ func GetAllPosts() ([]models.Post, error) {
 			}
 		}
 
+		for i := range posts {
+			comments, err := GetCommentsByPostID(posts[i].ID)
+			if err != nil {
+				return nil, err
+			}
+			posts[i].Comments = comments
+		}
+
 		posts = append(posts, post)
 	}
 

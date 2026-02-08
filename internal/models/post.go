@@ -7,5 +7,6 @@ type Post struct {
 	Content    string
 	Author     string
 	Categories []Category
+	Comments   []Comment
 	CreatedAt  string
 }
