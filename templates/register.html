@@ -1,16 +1,34 @@
 {{define "content"}}
-<h2>Register</h2>
+<div class="auth-container">
+  <div class="card">
+    <div class="text-center mb-4">
+      <h2 class="card-title">Create Account</h2>
+      <p class="text-muted text-sm">Join our community today</p>
+    </div>
 
-<form method="POST" action="/register">
-  <label>Email:</label><br>
-  <input type="email" name="email"><br><br>
+    <form method="POST" action="/register">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+      </div>
 
-  <label>Username:</label><br>
-  <input type="text" name="username"><br><br>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required placeholder="johndoe">
+      </div>
 
-  <label>Password:</label><br>
-  <input type="password" name="password"><br><br>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="Create a strong password">
+      </div>
 
-  <button type="submit">Register</button>
-</form>
+      <button type="submit" class="btn btn-primary w-full mt-4">Create Account</button>
+    </form>
+
+     <div class="text-center mt-4">
+      <span class="text-sm text-muted">Already have an account? </span>
+      <a href="/login" class="text-sm" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Sign In</a>
+    </div>
+  </div>
+</div>
 {{end}}

@@ -1,74 +1,177 @@
 {{define "content"}}
-    <h2>Forum is Running</h2>
-    <a href="/register" class="btn">Register</a>
-    <a href="/login" class="btn">Login</a>
-    <hr>
-    <h2>Posts</h2>
-    <h3>Filter by category</h3>
-    <a href="/">All</a>
-    {{range .}}
-        {{range .Categories}}
-            <a href="/?category={{.ID}}">{{.Name}}</a>
-        {{end}}
-    {{end}}
-    <hr>
+<div class="index-grid">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="card">
+      <h3 class="card-title">Menu</h3>
+      <nav class="sidebar-nav">
+        <a href="/" class="btn btn-ghost w-full justify-start mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          All Posts
+        </a>
+        <a href="/posts/new" class="btn btn-primary w-full justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Post
+        </a>
+      </nav>
+    </div>
 
+    <div class="card mt-4">
+      <h3 class="card-title">Categories</h3>
+      <div id="category-list" class="flex flex-wrap gap-2">
+        <!-- Javascript will populate this -->
+        <p class="text-sm text-muted">Loading...</p>
+      </div>
+    </div>
+  </aside>
 
+  <!-- Feed -->
+  <main class="feed">
     {{if .}}
-        {{range .}}
-            <div style="border:1px solid #ccc; padding:10px; margin-bottom:10px;">
-                <h3>{{.Title}}</h3>
-                <p>{{.Content}}</p>
-                {{if .Categories}}
-                    <p>
-                        Categories:
-                        {{range .Categories}}
-                            <span style="border:1px solid #aaa; padding:2px 6px; margin-right:4px;">
-				{{.Name}}
-			</span>
-                        {{end}}
-                    </p>
-                {{end}}
-
-
-                <small>
-                    by <strong>{{.Author}}</strong> |
-                    {{.CreatedAt}}
-                </small>
-                <form method="POST" action="/post/like" style="display:inline;">
-                    <input type="hidden" name="post_id" value="{{.ID}}">
-                    <input type="hidden" name="value" value="1">
-                    <button type="submit">👍 {{.Likes}}</button>
-                </form>
-
-                <form method="POST" action="/post/like" style="display:inline;">
-                    <input type="hidden" name="post_id" value="{{.ID}}">
-                    <input type="hidden" name="value" value="-1">
-                    <button type="submit">👎 {{.Dislikes}}</button>
-                </form>
-
-                <form method="POST" action="/comment/create">
-                    <input type="hidden" name="post_id" value="{{.ID}}">
-                    <textarea name="content"></textarea><br>
-                    <button type="submit">Add comment</button>
-                </form>
-                {{if .Comments}}
-                    <div style="margin-left: 20px">
-                        <h4>Comments:</h4>
-                        {{range .Comments}}
-                            <p>
-                                <strong>{{.Author}}</strong>:
-                                {{.Content}}
-                                <small>({{.CreatedAt}})</small>
-                            </p>
-                        {{end}}
-                    </div>
-                {{end}}
+      {{range .}}
+        <article class="card post-card" data-post-id="{{.ID}}">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">{{.Title}}</h2>
+              <div class="card-meta">
+                <span>By <strong>{{.Author}}</strong></span>
+                <span>&bull;</span>
+                <span>{{.CreatedAt}}</span>
+              </div>
             </div>
-        {{end}}
-    {{else}}
-        <p>No posts yet</p>
-    {{end}}
-    <hr>
+          </div>
+          
+          <div class="post-content mb-4">
+            <p>{{.Content}}</p>
+          </div>
 
+          {{if .Categories}}
+            <div class="post-tags mb-4">
+              {{range .Categories}}
+                <span class="tag" data-cat-id="{{.ID}}" data-cat-name="{{.Name}}">{{.Name}}</span>
+              {{end}}
+            </div>
+          {{end}}
+
+          <div class="post-actions flex justify-between items-center pt-4 border-t border-gray-100">
+            <div class="vote-buttons flex gap-2">
+              <form method="POST" action="/post/like" class="inline-block">
+                <input type="hidden" name="post_id" value="{{.ID}}">
+                <input type="hidden" name="value" value="1">
+                <button type="submit" class="btn btn-sm btn-outline gap-2" title="Like">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                  {{.Likes}}
+                </button>
+              </form>
+
+              <form method="POST" action="/post/like" class="inline-block">
+                <input type="hidden" name="post_id" value="{{.ID}}">
+                <input type="hidden" name="value" value="-1">
+                <button type="submit" class="btn btn-sm btn-outline gap-2" title="Dislike">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                  {{.Dislikes}}
+                </button>
+              </form>
+            </div>
+            
+            <button class="btn btn-sm btn-ghost toggle-comments" onclick="toggleComments(this)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              {{if .Comments}} {{len .Comments}} Comments {{else}} Comment {{end}}
+            </button>
+          </div>
+
+          <!-- Comments Section -->
+          <div class="comments-section mt-4 hidden">
+            <div class="bg-gray-50 p-4 rounded-lg">
+              <form method="POST" action="/comment/create" class="mb-4 flex gap-2">
+                <input type="hidden" name="post_id" value="{{.ID}}">
+                <textarea name="content" class="flex-grow p-2 text-sm" placeholder="Write a comment..." rows="1"></textarea>
+                <button type="submit" class="btn btn-primary btn-sm">Post</button>
+              </form>
+
+              {{if .Comments}}
+                <div class="comments-list space-y-4">
+                  {{range .Comments}}
+                    <div class="comment p-3 bg-white rounded border border-gray-200 shadow-sm">
+                      <div class="comment-header flex justify-between mb-1">
+                        <span class="font-semibold text-sm">{{.Author}}</span>
+                        <span class="text-xs text-muted">{{.CreatedAt}}</span>
+                      </div>
+                      <p class="text-sm mb-2">{{.Content}}</p>
+                      
+                      <div class="comment-actions flex gap-2">
+                         <form method="POST" action="/comment/like" class="inline-block">
+                            <input type="hidden" name="comment_id" value="{{.ID}}">
+                            <input type="hidden" name="value" value="1">
+                            <button type="submit" class="text-xs text-muted hover:text-primary flex items-center gap-1 bg-transparent border-0 cursor-pointer">
+                              👍 {{.Likes}}
+                            </button>
+                        </form>
+                        <form method="POST" action="/comment/like" class="inline-block">
+                            <input type="hidden" name="comment_id" value="{{.ID}}">
+                            <input type="hidden" name="value" value="-1">
+                            <button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer">
+                              👎 {{.Dislikes}}
+                            </button>
+                        </form>
+                      </div>
+                    </div>
+                  {{end}}
+                </div>
+              {{end}}
+            </div>
+          </div>
+        </article>
+      {{end}}
+    {{else}}
+      <div class="card text-center py-12">
+        <div class="text-muted mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h3 class="text-lg font-medium text-gray-900">No posts found</h3>
+        <p class="text-muted mt-2">Be the first to create a post!</p>
+        <a href="/posts/new" class="btn btn-primary mt-4">Create Post</a>
+      </div>
+    {{end}}
+  </main>
+</div>
+
+
+
+<script>
+  // Populate Categories Sidebar
+  document.addEventListener('DOMContentLoaded', () => {
+    const categoryContainer = document.getElementById('category-list');
+    const tags = document.querySelectorAll('.tag');
+    const uniqueCategories = new Map();
+
+    tags.forEach(tag => {
+      const id = tag.getAttribute('data-cat-id');
+      const name = tag.getAttribute('data-cat-name');
+      if (id && name) {
+        uniqueCategories.set(id, name);
+      }
+    });
+
+    if (uniqueCategories.size > 0) {
+      categoryContainer.innerHTML = '';
+      uniqueCategories.forEach((name, id) => {
+        const link = document.createElement('a');
+        link.href = '/?category=' + id;
+        link.className = 'tag hover:bg-indigo-100 transition-colors cursor-pointer';
+        link.textContent = name;
+        categoryContainer.appendChild(link);
+      });
+    } else {
+      categoryContainer.innerHTML = '<p class="text-xs text-muted">No categories yet.</p>';
+    }
+  });
+
+  // Toggle Comments
+  function toggleComments(btn) {
+    const article = btn.closest('article');
+    const commentsSection = article.querySelector('.comments-section');
+    commentsSection.classList.toggle('hidden');
+  }
+</script>
 {{end}}

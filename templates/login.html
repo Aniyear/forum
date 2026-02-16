@@ -1,13 +1,29 @@
 {{define "content"}}
-<h2>Login</h2>
+<div class="auth-container">
+  <div class="card">
+    <div class="text-center mb-4">
+      <h2 class="card-title">Welcome Back</h2>
+      <p class="text-muted text-sm">Please sign in to continue</p>
+    </div>
 
-<form method="POST" action="/login">
-  <label>Email:</label><br>
-  <input type="email" name="email"><br><br>
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required placeholder="you@example.com">
+      </div>
 
-  <label>Password:</label><br>
-  <input type="password" name="password"><br><br>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required placeholder="••••••••">
+      </div>
 
-  <button type="submit">Login</button>
-</form>
+      <button type="submit" class="btn btn-primary w-full mt-4">Sign In</button>
+    </form>
+
+    <div class="text-center mt-4">
+      <span class="text-sm text-muted">Don't have an account? </span>
+      <a href="/register" class="text-sm" style="color: var(--primary-color); text-decoration: none; font-weight: 500;">Register</a>
+    </div>
+  </div>
+</div>
 {{end}}

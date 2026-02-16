@@ -1,18 +1,38 @@
 {{define "content"}}
-<form method="POST" action="/post/create">
-    <label>Title</label><br>
-    <input type="text" name="title"><br><br>
+<div class="auth-container" style="max-width: 600px;">
+  <div class="card">
+    <div class="text-center mb-4">
+      <h2 class="card-title">Create New Post</h2>
+      <p class="text-muted text-sm">Share your thoughts with the community</p>
+    </div>
 
-    <label>Content</label><br>
-    <textarea name="content"></textarea><br><br>
+    <form method="POST" action="/post/create">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" required placeholder="Give your post a catchy title">
+      </div>
 
-    <label>Categories</label><br>
-    {{range .}}
-    <input type="checkbox" name="categories" value="{{.ID}}">
-    {{.Name}}<br>
-    {{end}}
-    <br>
+      <div class="form-group">
+        <label for="content">Content</label>
+        <textarea id="content" name="content" rows="6" required placeholder="What's on your mind?"></textarea>
+      </div>
 
-    <button type="submit">Create</button>
-</form>
+      <div class="form-group">
+        <label>Categories</label>
+        <div class="category-grid">
+          {{range .}}
+            <label class="category-option">
+              <input type="checkbox" name="categories" value="{{.ID}}">
+              <span class="tag-selector">{{.Name}}</span>
+            </label>
+          {{end}}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full mt-4">Publish Post</button>
+    </form>
+  </div>
+</div>
+
+
 {{end}}
