@@ -37,6 +37,14 @@ func GetCommentsByPostID(postID int) ([]models.Comment, error) {
 		if err != nil {
 			return nil, err
 		}
+
+		likes, dislikes, err := GetCommentLikes(comment.ID)
+		if err != nil {
+			return nil, err
+		}
+		comment.Likes = likes
+		comment.Dislikes = dislikes
+
 		comments = append(comments, comment)
 	}
 

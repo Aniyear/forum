@@ -89,13 +89,23 @@ func createTables() {
 	CREATE TABLE IF NOT EXISTS likes (
 	    user_id INTEGER NOT NULL,
 	    post_id INTEGER NOT NULL,
-	    value TEXT NOT NULL,
+	    value INTEGER NOT NULL,
 	    PRIMARY KEY (user_id, post_id),
 	    FOREIGN KEY(post_id) REFERENCES posts(id),
 	    FOREIGN KEY(user_id) REFERENCES users(id)
 	);
 	`
 
+	commentLikeTable := `
+	CREATE TABLE IF NOT EXISTS comment_likes (
+	    user_id INTEGER NOT NULL,
+	    comment_id INTEGER NOT NULL,
+	    value INTEGER NOT NULL,
+	    PRIMARY KEY (user_id, comment_id),
+	    FOREIGN KEY(user_id) REFERENCES users(id),
+	    FOREIGN KEY(comment_id) REFERENCES comments(id)
+	);
+	`
 	_, err := DB.Exec(userTable)
 	if err != nil {
 		log.Fatal(err)
@@ -132,6 +142,11 @@ func createTables() {
 	}
 
 	_, err = DB.Exec(likeTable)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	_, err = DB.Exec(commentLikeTable)
 	if err != nil {
 		log.Fatal(err)
 	}

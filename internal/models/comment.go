@@ -7,4 +7,6 @@ type Comment struct {
 	Author    string
 	Content   string
 	CreatedAt string
+	Likes     int
+	Dislikes  int
 }
