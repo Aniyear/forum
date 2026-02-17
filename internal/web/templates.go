@@ -13,6 +13,7 @@ var (
 	NewPost  *template.Template
 	Profile  *template.Template
 	Error    *template.Template
+	PostPage *template.Template
 )
 
 var funcMap = template.FuncMap{
@@ -44,4 +45,5 @@ func InitTemplates() {
 	NewPost = parseWithFuncs("templates/base.html", "templates/newpost.html")
 	Profile = parseWithFuncs("templates/base.html", "templates/profile.html")
 	Error = parseWithFuncs("templates/base.html", "templates/error.html")
+	PostPage = parseWithFuncs("templates/base.html", "templates/postpage.html")
 }

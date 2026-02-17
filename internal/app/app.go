@@ -42,6 +42,7 @@ func (a *App) registerRoutes() {
 	a.mux.HandleFunc("/register", handlers.Register)
 	a.mux.HandleFunc("/login", handlers.Login)
 	a.mux.HandleFunc("/logout", handlers.Logout)
+	a.mux.HandleFunc("/post", handlers.PostPage)
 
 	a.mux.HandleFunc("/profile", auth(handlers.ProfileHandler))
 	a.mux.HandleFunc("/posts/new", auth(handlers.NewPost))
