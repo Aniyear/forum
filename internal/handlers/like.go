@@ -9,37 +9,37 @@ import (
 
 func LikePost(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
 	userID, ok := session.GetUserID(w, r)
 	if !ok {
-		w.WriteHeader(http.StatusUnauthorized)
+		renderError(w, r, http.StatusUnauthorized, "You need to be logged in to like posts.")
 		return
 	}
 
 	err := r.ParseForm()
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid request. Please try again.")
 		return
 	}
 
 	postID, err := strconv.Atoi(r.FormValue("post_id"))
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid post.")
 		return
 	}
 
 	value, err := strconv.Atoi(r.FormValue("value"))
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid vote value.")
 		return
 	}
 
 	err = database.RatePost(postID, userID, value)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Could not process your vote. Please try again.")
 		return
 	}
 	referer := r.Header.Get("Referer")
@@ -54,13 +54,13 @@ func LikePost(w http.ResponseWriter, r *http.Request) {
 func LikeComment(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
 	userID, ok := session.GetUserID(w, r)
 	if !ok {
-		http.Redirect(w, r, "/", http.StatusSeeOther)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 
@@ -68,20 +68,20 @@ func LikeComment(w http.ResponseWriter, r *http.Request) {
 
 	commentID, err := strconv.Atoi(r.FormValue("comment_id"))
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid comment.")
 		return
 	}
 
 	value, err := strconv.Atoi(r.FormValue("value"))
 	if err != nil || (value != 1 && value != -1) {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid vote value.")
 		return
 	}
 
 	err = database.RateComment(commentID, userID, value)
 
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not process your vote. Please try again.")
 		return
 	}
 

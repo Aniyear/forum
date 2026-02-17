@@ -18,7 +18,7 @@ type IndexData struct {
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != http.MethodGet {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
@@ -29,7 +29,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	if categoryIDstr != "" {
 		categoryID, err := strconv.Atoi(categoryIDstr)
 		if err != nil {
-			w.WriteHeader(http.StatusBadRequest)
+			renderError(w, r, http.StatusBadRequest, "Invalid category filter.")
 			return
 		}
 		posts, err = database.GetPostsByCategory(categoryID)
@@ -37,13 +37,13 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		posts, err = database.GetAllPosts()
 	}
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not load posts. Please try again later.")
 		return
 	}
 
 	categories, err := database.GetAllCategories()
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not load categories. Please try again later.")
 		return
 	}
 

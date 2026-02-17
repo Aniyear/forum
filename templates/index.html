@@ -20,7 +20,7 @@
       <h3 class="card-title">Categories</h3>
       <div id="category-list" class="flex flex-wrap gap-2">
         {{range .Categories}}
-          <a href="/?category={{.ID}}" class="tag hover:bg-indigo-100 transition-colors cursor-pointer text-sm py-1 px-2 rounded bg-gray-100 text-gray-700 decoration-none">{{.Name}}</a>
+          <a href="/?category={{.ID}}" class="tag">{{.Name}}</a>
         {{end}}
         {{if not .Categories}}
           <p class="text-sm text-muted">No categories available.</p>

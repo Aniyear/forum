@@ -11,19 +11,19 @@ import (
 func CreateComment(w http.ResponseWriter, r *http.Request) {
 
 	if r.Method != "POST" {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
 	userID, ok := session.GetUserID(w, r)
 	if !ok {
-		w.WriteHeader(http.StatusUnauthorized)
+		renderError(w, r, http.StatusUnauthorized, "You need to be logged in to comment.")
 		return
 	}
 
 	err := r.ParseForm()
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid form data. Please try again.")
 		return
 	}
 
@@ -31,7 +31,7 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 	postIDstr := r.FormValue("post_id")
 	postID, err := strconv.Atoi(postIDstr)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Invalid post.")
 		return
 	}
 
@@ -45,7 +45,7 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 	VALUES (?, ?, ?)
 	`, postID, userID, content)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+		renderError(w, r, http.StatusBadRequest, "Could not add your comment. Please try again.")
 		return
 	}
 

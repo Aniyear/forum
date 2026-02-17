@@ -16,7 +16,7 @@ type ProfileData struct {
 
 func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
@@ -28,19 +28,19 @@ func ProfileHandler(w http.ResponseWriter, r *http.Request) {
 
 	user, err := database.GetUserByID(userID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not load your profile. Please try again later.")
 		return
 	}
 
 	myPosts, err := database.GetPostsByUserID(userID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not load your posts. Please try again later.")
 		return
 	}
 
 	likedPosts, err := database.GetLikedPostsByUserID(userID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not load liked posts. Please try again later.")
 		return
 	}
 

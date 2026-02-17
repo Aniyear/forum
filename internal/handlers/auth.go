@@ -17,14 +17,13 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
 	err := r.ParseForm()
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("Invalid form"))
+		renderError(w, r, http.StatusBadRequest, "Invalid form data. Please try again.")
 		return
 	}
 
@@ -33,8 +32,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	password := r.FormValue("password")
 
 	if email == "" || username == "" || password == "" {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("All fields are required"))
+		renderError(w, r, http.StatusBadRequest, "All fields are required. Please fill in email, username, and password.")
 		return
 	}
 
@@ -43,8 +41,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		bcrypt.DefaultCost,
 	)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte("Server error"))
+		renderError(w, r, http.StatusInternalServerError, "Something went wrong on our end. Please try again later.")
 		return
 	}
 
@@ -55,21 +52,20 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	result, err := db.DB.Exec(query, email, username, hashedPassword)
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("User already exists"))
+		renderError(w, r, http.StatusBadRequest, "A user with this email or username already exists.")
 		return
 	}
 
 	userID64, err := result.LastInsertId()
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Something went wrong on our end. Please try again later.")
 		return
 	}
 	userID := int(userID64)
 
 	err = session.CreateSession(w, r, userID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not create your session. Please try logging in.")
 		return
 	}
 
@@ -84,14 +80,13 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method != http.MethodPost {
-		w.WriteHeader(http.StatusMethodNotAllowed)
+		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
 	}
 
 	err := r.ParseForm()
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("Invalid form"))
+		renderError(w, r, http.StatusBadRequest, "Invalid form data. Please try again.")
 		return
 	}
 
@@ -99,8 +94,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	password := r.FormValue("password")
 
 	if email == "" || password == "" {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("Email and password required"))
+		renderError(w, r, http.StatusBadRequest, "Please provide both email and password.")
 		return
 	}
 
@@ -115,8 +109,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 	err = db.DB.QueryRow(query, email).Scan(&userID, &hashedPassword)
 	if err != nil {
-		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte("Invalid email or password"))
+		renderError(w, r, http.StatusUnauthorized, "Invalid email or password. Please try again.")
 		return
 	}
 
@@ -125,14 +118,13 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		[]byte(password),
 	)
 	if err != nil {
-		w.WriteHeader(http.StatusUnauthorized)
-		w.Write([]byte("Invalid email or password"))
+		renderError(w, r, http.StatusUnauthorized, "Invalid email or password. Please try again.")
 		return
 	}
 
 	err = session.CreateSession(w, r, userID)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
+		renderError(w, r, http.StatusInternalServerError, "Could not create your session. Please try again.")
 		return
 	}
 

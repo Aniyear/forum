@@ -2,9 +2,9 @@
 <div class="profile-container">
   <div class="card mb-6">
     <div class="profile-header flex items-center gap-4">
-      <div class="avatar-large bg-primary text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold">
+      <!-- <div class="avatar-large bg-primary text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold">
         {{printf "%.1s" .User.Username}}
-      </div>
+      </div> -->
       <div>
         <h1 class="text-2xl font-bold">{{.User.Username}}</h1>
         <p class="text-muted">{{.User.Email}}</p>
@@ -13,8 +13,8 @@
   </div>
 
   <div class="tabs mb-6 border-b border-gray-200">
-    <button class="tab-btn active px-4 py-2 font-medium text-primary border-b-2 border-primary" onclick="switchTab('my-posts', this)">My Posts</button>
-    <button class="tab-btn px-4 py-2 font-medium text-muted hover:text-gray-700" onclick="switchTab('liked-posts', this)">Liked Posts</button>
+    <button class="btn btn-primary" onclick="switchTab('my-posts', this)" style="margin: 0 5px 10px 0">My Posts</button>
+    <button class="btn btn-primary" onclick="switchTab('liked-posts', this)" style="margin: 0 0 10px 5px">Liked Posts</button>
   </div>
 
   <div id="my-posts" class="tab-content">
