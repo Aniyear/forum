@@ -3,10 +3,16 @@ package handlers
 import (
 	"database/sql"
 	db "forum/internal/database"
+	"forum/internal/models"
 	"forum/internal/session"
 	"forum/internal/web"
 	"net/http"
 )
+
+type NewPostData struct {
+	Categories []models.Category
+	User       *models.User
+}
 
 func CreatePost(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -52,7 +58,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		)
 	}
 
-	w.Write([]byte("Post created successfully!"))
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func NewPost(w http.ResponseWriter, r *http.Request) {
@@ -67,5 +73,16 @@ func NewPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	web.NewPost.ExecuteTemplate(w, "base.html", categories)
+	var user *models.User
+	userID, valid := session.GetUserID(w, r)
+	if valid {
+		user, _ = db.GetUserByID(userID)
+	}
+
+	data := NewPostData{
+		Categories: categories,
+		User:       user,
+	}
+
+	web.NewPost.ExecuteTemplate(w, "base.html", data)
 }

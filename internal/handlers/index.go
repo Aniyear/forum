@@ -3,10 +3,17 @@ package handlers
 import (
 	"forum/internal/database"
 	"forum/internal/models"
+	"forum/internal/session"
 	"forum/internal/web"
 	"net/http"
 	"strconv"
 )
+
+type IndexData struct {
+	Posts      []models.Post
+	Categories []models.Category
+	User       *models.User
+}
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
@@ -15,7 +22,6 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//posts, err := db.GetAllPosts()
 	categoryIDstr := r.URL.Query().Get("category")
 	var posts []models.Post
 	var err error
@@ -35,5 +41,23 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	web.Index.ExecuteTemplate(w, "base.html", posts)
+	categories, err := database.GetAllCategories()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	var user *models.User
+	userID, valid := session.GetUserID(w, r)
+	if valid {
+		user, _ = database.GetUserByID(userID)
+	}
+
+	data := IndexData{
+		Posts:      posts,
+		Categories: categories,
+		User:       user,
+	}
+
+	web.Index.ExecuteTemplate(w, "base.html", data)
 }

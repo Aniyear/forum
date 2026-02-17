@@ -19,16 +19,19 @@
     <div class="card mt-4">
       <h3 class="card-title">Categories</h3>
       <div id="category-list" class="flex flex-wrap gap-2">
-        <!-- Javascript will populate this -->
-        <p class="text-sm text-muted">Loading...</p>
+        {{range .Categories}}
+          <a href="/?category={{.ID}}" class="tag hover:bg-indigo-100 transition-colors cursor-pointer text-sm py-1 px-2 rounded bg-gray-100 text-gray-700 decoration-none">{{.Name}}</a>
+        {{end}}
+        {{if not .Categories}}
+          <p class="text-sm text-muted">No categories available.</p>
+        {{end}}
       </div>
     </div>
   </aside>
 
-  <!-- Feed -->
   <main class="feed">
-    {{if .}}
-      {{range .}}
+    {{if .Posts}}
+      {{range .Posts}}
         <article class="card post-card" data-post-id="{{.ID}}">
           <div class="card-header">
             <div>
@@ -80,7 +83,6 @@
             </button>
           </div>
 
-          <!-- Comments Section -->
           <div class="comments-section mt-4 hidden">
             <div class="bg-gray-50 p-4 rounded-lg">
               <form method="POST" action="/comment/create" class="mb-4 flex gap-2">
@@ -104,14 +106,14 @@
                             <input type="hidden" name="comment_id" value="{{.ID}}">
                             <input type="hidden" name="value" value="1">
                             <button type="submit" class="text-xs text-muted hover:text-primary flex items-center gap-1 bg-transparent border-0 cursor-pointer">
-                              👍 {{.Likes}}
+                               👍 {{.Likes}}
                             </button>
                         </form>
                         <form method="POST" action="/comment/like" class="inline-block">
                             <input type="hidden" name="comment_id" value="{{.ID}}">
                             <input type="hidden" name="value" value="-1">
                             <button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer">
-                              👎 {{.Dislikes}}
+                               👎 {{.Dislikes}}
                             </button>
                         </form>
                       </div>
@@ -139,35 +141,6 @@
 
 
 <script>
-  // Populate Categories Sidebar
-  document.addEventListener('DOMContentLoaded', () => {
-    const categoryContainer = document.getElementById('category-list');
-    const tags = document.querySelectorAll('.tag');
-    const uniqueCategories = new Map();
-
-    tags.forEach(tag => {
-      const id = tag.getAttribute('data-cat-id');
-      const name = tag.getAttribute('data-cat-name');
-      if (id && name) {
-        uniqueCategories.set(id, name);
-      }
-    });
-
-    if (uniqueCategories.size > 0) {
-      categoryContainer.innerHTML = '';
-      uniqueCategories.forEach((name, id) => {
-        const link = document.createElement('a');
-        link.href = '/?category=' + id;
-        link.className = 'tag hover:bg-indigo-100 transition-colors cursor-pointer';
-        link.textContent = name;
-        categoryContainer.appendChild(link);
-      });
-    } else {
-      categoryContainer.innerHTML = '<p class="text-xs text-muted">No categories yet.</p>';
-    }
-  });
-
-  // Toggle Comments
   function toggleComments(btn) {
     const article = btn.closest('article');
     const commentsSection = article.querySelector('.comments-section');

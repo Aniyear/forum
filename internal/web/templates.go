@@ -10,6 +10,7 @@ var (
 	Login    *template.Template
 	Register *template.Template
 	NewPost  *template.Template
+	Profile  *template.Template
 )
 
 func InitTemplates() {
@@ -43,6 +44,14 @@ func InitTemplates() {
 	NewPost, err = template.ParseFiles(
 		"templates/base.html",
 		"templates/newpost.html",
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	Profile, err = template.ParseFiles(
+		"templates/base.html",
+		"templates/profile.html",
 	)
 	if err != nil {
 		log.Fatal(err)
