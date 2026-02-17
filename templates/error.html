@@ -45,7 +45,11 @@
 
             <div class="error-actions mt-4">
                 <a href="/" class="btn btn-primary">Go Home</a>
-                <button onclick="history.back()" class="btn btn-outline" style="margin-left: 0.5rem;">Go Back</button>
+                {{if eq .StatusCode 401}}
+                    <a href="/login" class="btn btn-outline" style="margin-left: 0.5rem;">Log In</a>
+                {{else}}
+                    <button onclick="history.back()" class="btn btn-outline" style="margin-left: 0.5rem;">Go Back</button>
+                {{end}}
             </div>
         </div>
     </div>

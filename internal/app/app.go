@@ -27,10 +27,10 @@ func New() *App {
 	return app
 }
 
-
 func (a *App) registerRoutes() {
 
 	auth := handlers.AuthRequired
+	authMsg := handlers.AuthRequiredMsg
 
 	a.mux.Handle("/static/",
 		http.StripPrefix("/static/",
@@ -46,9 +46,9 @@ func (a *App) registerRoutes() {
 	a.mux.HandleFunc("/profile", auth(handlers.ProfileHandler))
 	a.mux.HandleFunc("/posts/new", auth(handlers.NewPost))
 	a.mux.HandleFunc("/post/create", auth(handlers.CreatePost))
-	a.mux.HandleFunc("/comment/create", auth(handlers.CreateComment))
-	a.mux.HandleFunc("/post/like", auth(handlers.LikePost))
-	a.mux.HandleFunc("/comment/like", auth(handlers.LikeComment))
+	a.mux.HandleFunc("/comment/create", authMsg("You need to be logged in to comment.")(handlers.CreateComment))
+	a.mux.HandleFunc("/post/like", authMsg("You need to be logged in to like posts.")(handlers.LikePost))
+	a.mux.HandleFunc("/comment/like", authMsg("You need to be logged in to like comments.")(handlers.LikeComment))
 }
 
 func (a *App) Run() {

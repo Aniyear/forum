@@ -13,11 +13,7 @@ func LikePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, ok := session.GetUserID(w, r)
-	if !ok {
-		renderError(w, r, http.StatusUnauthorized, "You need to be logged in to like posts.")
-		return
-	}
+	userID, _ := session.GetUserID(w, r)
 
 	err := r.ParseForm()
 	if err != nil {
@@ -58,11 +54,7 @@ func LikeComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	userID, ok := session.GetUserID(w, r)
-	if !ok {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
-		return
-	}
+	userID, _ := session.GetUserID(w, r)
 
 	r.ParseForm()
 
