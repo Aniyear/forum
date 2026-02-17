@@ -17,6 +17,11 @@ type IndexData struct {
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
+	if r.URL.Path != "/" {
+		renderError(w, r, http.StatusNotFound, "The page you are looking for doesn't exist or has been moved.")
+		return
+	}
+
 	if r.Method != http.MethodGet {
 		renderError(w, r, http.StatusMethodNotAllowed, "This action is not supported.")
 		return
