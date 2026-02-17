@@ -5,6 +5,7 @@ import (
 	"forum/internal/session"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
 func CreateComment(w http.ResponseWriter, r *http.Request) {
@@ -26,11 +27,16 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content := r.FormValue("content")
+	content := strings.TrimSpace(r.FormValue("content"))
 	postIDstr := r.FormValue("post_id")
 	postID, err := strconv.Atoi(postIDstr)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+
+	if content == "" {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 
