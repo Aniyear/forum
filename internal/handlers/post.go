@@ -7,11 +7,42 @@ import (
 	"forum/internal/session"
 	"forum/internal/web"
 	"net/http"
+	"strings"
 )
 
 type NewPostData struct {
-	Categories []models.Category
-	User       *models.User
+	Categories         []models.Category
+	User               *models.User
+	Error              string
+	Title              string
+	Content            string
+	SelectedCategories []string
+}
+
+// renderNewPostForm is a helper that loads categories, user, and renders the form.
+func renderNewPostForm(w http.ResponseWriter, r *http.Request, errMsg, title, content string, selectedCats []string) {
+	categories, err := db.GetAllCategories()
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	var user *models.User
+	userID, valid := session.GetUserID(w, r)
+	if valid {
+		user, _ = db.GetUserByID(userID)
+	}
+
+	data := NewPostData{
+		Categories:         categories,
+		User:               user,
+		Error:              errMsg,
+		Title:              title,
+		Content:            content,
+		SelectedCategories: selectedCats,
+	}
+
+	web.NewPost.ExecuteTemplate(w, "base.html", data)
 }
 
 func CreatePost(w http.ResponseWriter, r *http.Request) {
@@ -25,17 +56,27 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseForm()
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte(err.Error()))
+		renderNewPostForm(w, r, "Invalid form data. Please try again.", "", "", nil)
 		return
 	}
 
-	title := r.FormValue("title")
-	content := r.FormValue("content")
+	title := strings.TrimSpace(r.FormValue("title"))
+	content := strings.TrimSpace(r.FormValue("content"))
 	categories := r.Form["categories"]
 
-	if title == "" || content == "" {
+	if title == "" && content == "" {
 		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("Title or Content is empty!"))
+		renderNewPostForm(w, r, "Please fill in both the title and content.", title, content, categories)
+		return
+	}
+	if title == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		renderNewPostForm(w, r, "Please enter a title for your post.", title, content, categories)
+		return
+	}
+	if content == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		renderNewPostForm(w, r, "Please enter the content for your post.", title, content, categories)
 		return
 	}
 
@@ -44,7 +85,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 	result, err = db.DB.Exec(query, userID, title, content)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(err.Error()))
+		renderNewPostForm(w, r, "Something went wrong while creating your post. Please try again.", title, content, categories)
 		return
 	}
 
@@ -67,22 +108,5 @@ func NewPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	categories, err := db.GetAllCategories()
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-
-	var user *models.User
-	userID, valid := session.GetUserID(w, r)
-	if valid {
-		user, _ = db.GetUserByID(userID)
-	}
-
-	data := NewPostData{
-		Categories: categories,
-		User:       user,
-	}
-
-	web.NewPost.ExecuteTemplate(w, "base.html", data)
+	renderNewPostForm(w, r, "", "", "", nil)
 }

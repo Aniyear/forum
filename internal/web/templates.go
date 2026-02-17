@@ -1,6 +1,7 @@
 package web
 
 import (
+	"fmt"
 	"html/template"
 	"log"
 )
@@ -13,48 +14,32 @@ var (
 	Profile  *template.Template
 )
 
+var funcMap = template.FuncMap{
+	"contains": func(slice []string, val string) bool {
+		for _, s := range slice {
+			if s == val {
+				return true
+			}
+		}
+		return false
+	},
+	"itoa": func(n int) string {
+		return fmt.Sprintf("%d", n)
+	},
+}
+
+func parseWithFuncs(files ...string) *template.Template {
+	t, err := template.New("").Funcs(funcMap).ParseFiles(files...)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return t
+}
+
 func InitTemplates() {
-
-	var err error
-
-	Index, err = template.ParseFiles(
-		"templates/base.html",
-		"templates/index.html",
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	Login, err = template.ParseFiles(
-		"templates/base.html",
-		"templates/login.html",
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	Register, err = template.ParseFiles(
-		"templates/base.html",
-		"templates/register.html",
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	NewPost, err = template.ParseFiles(
-		"templates/base.html",
-		"templates/newpost.html",
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	Profile, err = template.ParseFiles(
-		"templates/base.html",
-		"templates/profile.html",
-	)
-	if err != nil {
-		log.Fatal(err)
-	}
-
+	Index = parseWithFuncs("templates/base.html", "templates/index.html")
+	Login = parseWithFuncs("templates/base.html", "templates/login.html")
+	Register = parseWithFuncs("templates/base.html", "templates/register.html")
+	NewPost = parseWithFuncs("templates/base.html", "templates/newpost.html")
+	Profile = parseWithFuncs("templates/base.html", "templates/profile.html")
 }
