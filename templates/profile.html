@@ -1,0 +1,94 @@
+{{define "content"}}
+<div class="profile-container">
+  <div class="card mb-6">
+    <div class="profile-header flex items-center gap-4">
+      <div class="avatar-large bg-primary text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl font-bold">
+        {{printf "%.1s" .User.Username}}
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold">{{.User.Username}}</h1>
+        <p class="text-muted">{{.User.Email}}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs mb-6 border-b border-gray-200">
+    <button class="tab-btn active px-4 py-2 font-medium text-primary border-b-2 border-primary" onclick="switchTab('my-posts', this)">My Posts</button>
+    <button class="tab-btn px-4 py-2 font-medium text-muted hover:text-gray-700" onclick="switchTab('liked-posts', this)">Liked Posts</button>
+  </div>
+
+  <div id="my-posts" class="tab-content">
+    {{if .MyPosts}}
+      <div class="grid gap-4">
+        {{range .MyPosts}}
+          <article class="card post-card">
+            <div class="card-header">
+              <h3 class="text-lg font-semibold"><a href="/post/{{.ID}}" class="hover:text-primary transition-colors">{{.Title}}</a></h3>
+              <span class="text-xs text-muted">{{.CreatedAt}}</span>
+            </div>
+            <p class="text-sm text-gray-600 mb-2 truncate">{{.Content}}</p>
+            <div class="flex gap-2 text-xs text-muted">
+                <span>Likes: {{.Likes}}</span>
+                <span>Dislikes: {{.Dislikes}}</span>
+            </div>
+          </article>
+        {{end}}
+      </div>
+    {{else}}
+      <div class="text-center py-8 text-muted">
+        <p>You haven't posted anything yet.</p>
+        <a href="/posts/new" class="btn btn-sm btn-primary mt-2">Create Post</a>
+      </div>
+    {{end}}
+  </div>
+
+  <div id="liked-posts" class="tab-content hidden">
+    {{if .LikedPosts}}
+      <div class="grid gap-4">
+        {{range .LikedPosts}}
+          <article class="card post-card">
+            <div class="card-header">
+              <h3 class="text-lg font-semibold"><a href="/post/{{.ID}}" class="hover:text-primary transition-colors">{{.Title}}</a></h3>
+              <div class="flex flex-col items-end">
+                <span class="text-xs font-medium">by {{.Author}}</span>
+                <span class="text-xs text-muted">{{.CreatedAt}}</span>
+              </div>
+            </div>
+            <p class="text-sm text-gray-600 mb-2 truncate">{{.Content}}</p>
+             <div class="flex gap-2 text-xs text-muted">
+                <span>Likes: {{.Likes}}</span>
+                <span>Dislikes: {{.Dislikes}}</span>
+            </div>
+          </article>
+        {{end}}
+      </div>
+    {{else}}
+      <div class="text-center py-8 text-muted">
+        <p>You haven't liked any posts yet.</p>
+      </div>
+    {{end}}
+  </div>
+</div>
+
+<script>
+function switchTab(tabId, btn) {
+  // Hide all tab contents
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.add('hidden');
+  });
+  
+  // Show selected tab content
+  document.getElementById(tabId).classList.remove('hidden');
+  
+  // Reset all tab buttons
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active', 'text-primary', 'border-b-2', 'border-primary');
+    b.classList.add('text-muted');
+  });
+  
+  // Activate selected tab button
+  btn.classList.remove('text-muted');
+  btn.classList.add('active', 'text-primary', 'border-b-2', 'border-primary');
+}
+</script>
+{{end}}
