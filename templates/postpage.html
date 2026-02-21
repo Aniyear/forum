@@ -56,7 +56,7 @@
             </div>
 
             {{if and .User (eq .User.ID .Post.UserID)}}
-                <form method="POST" action="/post/delete" class="inline-block" onsubmit="return confirm('Are you sure you want to delete this post? This action cannot be undone.');">
+                <form method="POST" action="/post/delete" class="inline-block">
                     <input type="hidden" name="post_id" value="{{.Post.ID}}">
                     <button type="submit" class="btn btn-sm btn-delete gap-2" title="Delete post">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
@@ -98,21 +98,23 @@
                                 <input type="hidden" name="comment_id" value="{{.ID}}">
                                 <input type="hidden" name="value" value="1">
                                 <button type="submit" class="text-xs text-muted hover:text-primary flex items-center gap-1 bg-transparent border-0 cursor-pointer">
-                                    👍 {{.Likes}}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                                    {{.Likes}}
                                 </button>
                             </form>
                             <form method="POST" action="/comment/like" class="inline-block">
                                 <input type="hidden" name="comment_id" value="{{.ID}}">
                                 <input type="hidden" name="value" value="-1">
                                 <button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer">
-                                    👎 {{.Dislikes}}
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+                                    {{.Dislikes}}
                                 </button>
                             </form>
                             {{if and $.User (eq $.User.ID .UserID)}}
-                                <form method="POST" action="/comment/delete" class="inline-block" onsubmit="return confirm('Delete this comment?');">
+                                <form method="POST" action="/comment/delete" class="inline-block">
                                     <input type="hidden" name="comment_id" value="{{.ID}}">
                                     <button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer btn-delete-text" title="Delete comment">
-                                        🗑️ Delete
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
                                     </button>
                                 </form>
                             {{end}}
@@ -125,4 +127,148 @@
         {{end}}
     </div>
 </div>
+
+<script>
+  function ajaxSubmit(form, callback) {
+    const data = new URLSearchParams(new FormData(form));
+    fetch(form.action, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: data,
+    })
+    .then(r => r.json())
+    .then(json => { if (callback) callback(json); })
+    .catch(() => { form.submit(); });
+  }
+
+  function updateCommentCount() {
+    const list = document.querySelector('.comments-list');
+    const title = document.querySelector('.card-title.mb-4');
+    if (!title) return;
+    const count = list ? list.querySelectorAll('.comment').length : 0;
+    if (count > 0) {
+      title.textContent = count + ' Comment' + (count !== 1 ? 's' : '');
+    } else {
+      title.textContent = 'Comments';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button[type="submit"]');
+    if (!btn) return;
+    const form = btn.closest('form');
+    if (!form) return;
+
+    // Post like/dislike
+    if (form.action.includes('/post/like')) {
+      e.preventDefault();
+      ajaxSubmit(form, function(json) {
+        if (!json.ok) return;
+        const voteBtns = document.querySelectorAll('.vote-buttons form');
+        voteBtns[0].querySelector('button').lastChild.textContent = '\n                        ' + json.likes + '\n                    ';
+        voteBtns[1].querySelector('button').lastChild.textContent = '\n                        ' + json.dislikes + '\n                    ';
+      });
+      return;
+    }
+
+    // Comment like/dislike
+    if (form.action.includes('/comment/like')) {
+      e.preventDefault();
+      ajaxSubmit(form, function(json) {
+        if (!json.ok) return;
+        const actions = form.closest('.comment-actions');
+        const forms = actions.querySelectorAll('form[action*="/comment/like"]');
+        const likeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+        const dislikeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>';
+        forms[0].querySelector('button').innerHTML = likeSvg + ' ' + json.likes;
+        forms[1].querySelector('button').innerHTML = dislikeSvg + ' ' + json.dislikes;
+      });
+      return;
+    }
+
+    // Create comment
+    if (form.action.includes('/comment/create')) {
+      e.preventDefault();
+      const textarea = form.querySelector('textarea');
+      if (!textarea.value.trim()) return;
+      ajaxSubmit(form, function(json) {
+        if (!json.ok) return;
+        let list = document.querySelector('.comments-list');
+        // Remove "no comments" message
+        const noComments = document.querySelector('.text-muted.text-sm');
+        if (noComments && noComments.textContent.includes('No comments yet')) {
+          noComments.remove();
+        }
+        if (!list) {
+          list = document.createElement('div');
+          list.className = 'comments-list space-y-4';
+          form.parentNode.appendChild(list);
+        }
+        const commentEl = document.createElement('div');
+        commentEl.className = 'comment p-3 bg-gray-50 rounded-lg';
+        const cid = json.comment_id;
+        const likeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+        const dislikeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>';
+        const deleteSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+        commentEl.innerHTML =
+          '<div class="comment-header flex justify-between mb-1">' +
+            '<span class="font-semibold text-sm">' + json.author + '</span>' +
+            '<span class="text-xs text-muted">Just now</span>' +
+          '</div>' +
+          '<p class="text-sm mb-2">' + json.content + '</p>' +
+          '<div class="comment-actions flex gap-2">' +
+            '<form method="POST" action="/comment/like" class="inline-block">' +
+              '<input type="hidden" name="comment_id" value="' + cid + '">' +
+              '<input type="hidden" name="value" value="1">' +
+              '<button type="submit" class="text-xs text-muted hover:text-primary flex items-center gap-1 bg-transparent border-0 cursor-pointer">' + likeSvg + ' 0</button>' +
+            '</form>' +
+            '<form method="POST" action="/comment/like" class="inline-block">' +
+              '<input type="hidden" name="comment_id" value="' + cid + '">' +
+              '<input type="hidden" name="value" value="-1">' +
+              '<button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer">' + dislikeSvg + ' 0</button>' +
+            '</form>' +
+            '<form method="POST" action="/comment/delete" class="inline-block">' +
+              '<input type="hidden" name="comment_id" value="' + cid + '">' +
+              '<button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer btn-delete-text" title="Delete comment">' + deleteSvg + '</button>' +
+            '</form>' +
+          '</div>';
+        list.appendChild(commentEl);
+        textarea.value = '';
+        updateCommentCount();
+      });
+      return;
+    }
+
+    // Delete post
+    if (form.action.includes('/post/delete')) {
+      e.preventDefault();
+      if (!confirm('Are you sure you want to delete this post? This action cannot be undone.')) return;
+      ajaxSubmit(form, function(json) {
+        if (json.ok) window.location.href = '/';
+      });
+      return;
+    }
+
+    // Delete comment
+    if (form.action.includes('/comment/delete')) {
+      e.preventDefault();
+      if (!confirm('Delete this comment?')) return;
+      ajaxSubmit(form, function(json) {
+        if (!json.ok) return;
+        const comment = form.closest('.comment');
+        comment.style.transition = 'opacity 0.3s, transform 0.3s';
+        comment.style.opacity = '0';
+        comment.style.transform = 'translateX(-10px)';
+        setTimeout(() => {
+          comment.remove();
+          updateCommentCount();
+        }, 300);
+      });
+      return;
+    }
+  });
+</script>
 {{end}}

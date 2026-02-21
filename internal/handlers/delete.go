@@ -44,6 +44,11 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if isAJAX(r) {
+		jsonResponse(w, map[string]interface{}{"ok": true})
+		return
+	}
+
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
@@ -84,10 +89,14 @@ func DeleteComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if isAJAX(r) {
+		jsonResponse(w, map[string]interface{}{"ok": true})
+		return
+	}
+
 	referer := r.Header.Get("Referer")
 	if referer == "" {
 		referer = "/"
 	}
-
 	http.Redirect(w, r, referer, http.StatusSeeOther)
 }
