@@ -50,3 +50,43 @@ func GetCommentsByPostID(postID int) ([]models.Comment, error) {
 
 	return comments, nil
 }
+
+func GetCommentByID(commentID int) (*models.Comment, error) {
+	var comment models.Comment
+	err := DB.QueryRow(`
+		SELECT c.id, c.post_id, c.user_id, u.username, c.content, c.created_at
+		FROM comments c
+		JOIN users u ON u.id = c.user_id
+		WHERE c.id = ?
+	`, commentID).Scan(
+		&comment.ID,
+		&comment.PostID,
+		&comment.UserID,
+		&comment.Author,
+		&comment.Content,
+		&comment.CreatedAt,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &comment, nil
+}
+
+func DeleteComment(commentID int) error {
+	tx, err := DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.Exec(`DELETE FROM comment_likes WHERE comment_id = ?`, commentID)
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`DELETE FROM comments WHERE id = ?`, commentID)
+	if err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}

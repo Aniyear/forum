@@ -633,3 +633,43 @@ footer {
   padding: 0.375rem 0.75rem;
   font-size: 0.8125rem;
 }
+
+/* Delete Buttons */
+.btn-delete {
+  background-color: transparent;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  transition: all 0.2s;
+}
+
+.btn-delete:hover {
+  background-color: #fef2f2;
+  border-color: #f87171;
+  color: #b91c1c;
+}
+
+.btn-delete-icon {
+  background-color: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 0.375rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-delete-icon:hover {
+  color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.btn-delete-text {
+  transition: color 0.2s;
+}
+
+.btn-delete-text:hover {
+  color: #dc2626 !important;
+}

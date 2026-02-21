@@ -50,6 +50,8 @@ func (a *App) registerRoutes() {
 	a.mux.HandleFunc("/comment/create", authMsg("You need to be logged in to comment.")(handlers.CreateComment))
 	a.mux.HandleFunc("/post/like", authMsg("You need to be logged in to like posts.")(handlers.LikePost))
 	a.mux.HandleFunc("/comment/like", authMsg("You need to be logged in to like comments.")(handlers.LikeComment))
+	a.mux.HandleFunc("/post/delete", auth(handlers.DeletePost))
+	a.mux.HandleFunc("/comment/delete", auth(handlers.DeleteComment))
 }
 
 func (a *App) Run() {

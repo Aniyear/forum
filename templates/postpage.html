@@ -17,7 +17,7 @@
                 <div class="card-meta">
                     <span>By <strong>{{.Post.Author}}</strong></span>
                     <span>&bull;</span>
-                    <span>{{.Post.CreatedAt}}</span>
+                    <span>{{formatDate .Post.CreatedAt}}</span>
                 </div>
             </div>
         </div>
@@ -54,6 +54,16 @@
                     </button>
                 </form>
             </div>
+
+            {{if and .User (eq .User.ID .Post.UserID)}}
+                <form method="POST" action="/post/delete" class="inline-block" onsubmit="return confirm('Are you sure you want to delete this post? This action cannot be undone.');">
+                    <input type="hidden" name="post_id" value="{{.Post.ID}}">
+                    <button type="submit" class="btn btn-sm btn-delete gap-2" title="Delete post">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                        Delete
+                    </button>
+                </form>
+            {{end}}
         </div>
     </article>
 
@@ -79,7 +89,7 @@
                     <div class="comment p-3 bg-gray-50 rounded-lg">
                         <div class="comment-header flex justify-between mb-1">
                             <span class="font-semibold text-sm">{{.Author}}</span>
-                            <span class="text-xs text-muted">{{.CreatedAt}}</span>
+                            <span class="text-xs text-muted">{{formatDate .CreatedAt}}</span>
                         </div>
                         <p class="text-sm mb-2">{{.Content}}</p>
 
@@ -98,6 +108,14 @@
                                     👎 {{.Dislikes}}
                                 </button>
                             </form>
+                            {{if and $.User (eq $.User.ID .UserID)}}
+                                <form method="POST" action="/comment/delete" class="inline-block" onsubmit="return confirm('Delete this comment?');">
+                                    <input type="hidden" name="comment_id" value="{{.ID}}">
+                                    <button type="submit" class="text-xs text-muted hover:text-danger flex items-center gap-1 bg-transparent border-0 cursor-pointer btn-delete-text" title="Delete comment">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                            {{end}}
                         </div>
                     </div>
                 {{end}}

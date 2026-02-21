@@ -358,3 +358,41 @@ func GetPostByID(postID int) (*models.Post, error) {
 
 	return &posts[0], nil
 }
+
+func DeletePost(postID int) error {
+	tx, err := DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	_, err = tx.Exec(`
+		DELETE FROM comment_likes 
+		WHERE comment_id IN (SELECT id FROM comments WHERE post_id = ?)
+	`, postID)
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`DELETE FROM comments WHERE post_id = ?`, postID)
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`DELETE FROM likes WHERE post_id = ?`, postID)
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`DELETE FROM post_categories WHERE post_id = ?`, postID)
+	if err != nil {
+		return err
+	}
+
+	_, err = tx.Exec(`DELETE FROM posts WHERE id = ?`, postID)
+	if err != nil {
+		return err
+	}
+
+	return tx.Commit()
+}

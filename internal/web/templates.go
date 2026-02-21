@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html/template"
 	"log"
+	"time"
 )
 
 var (
@@ -27,6 +28,20 @@ var funcMap = template.FuncMap{
 	},
 	"itoa": func(n int) string {
 		return fmt.Sprintf("%d", n)
+	},
+	"formatDate": func(s string) string {
+		loc := time.FixedZone("UTC+5", 5*60*60)
+		formats := []string{
+			time.RFC3339,
+			"2006-01-02T15:04:05Z",
+			"2006-01-02 15:04:05",
+		}
+		for _, f := range formats {
+			if t, err := time.Parse(f, s); err == nil {
+				return t.In(loc).Format("2 Jan 2006, 15:04")
+			}
+		}
+		return s
 	},
 }
 
