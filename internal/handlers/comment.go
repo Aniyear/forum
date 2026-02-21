@@ -50,6 +50,16 @@ func CreateComment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len([]rune(content)) > 100 {
+		if isAJAX(r) {
+			w.WriteHeader(http.StatusBadRequest)
+			jsonResponse(w, map[string]interface{}{"ok": false, "error": "Comment must be 100 characters or less."})
+			return
+		}
+		renderError(w, r, http.StatusBadRequest, "Comment must be 100 characters or less.")
+		return
+	}
+
 	result, err := database.DB.Exec(`
 	INSERT INTO comments(post_id,user_id, content)
 	VALUES (?, ?, ?)

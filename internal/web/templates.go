@@ -43,6 +43,13 @@ var funcMap = template.FuncMap{
 		}
 		return s
 	},
+	"truncate": func(s string, n int) string {
+		runes := []rune(s)
+		if len(runes) <= n {
+			return s
+		}
+		return string(runes[:n]) + "..."
+	},
 }
 
 func parseWithFuncs(files ...string) *template.Template {

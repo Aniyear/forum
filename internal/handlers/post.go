@@ -80,6 +80,17 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len([]rune(title)) > 50 {
+		w.WriteHeader(http.StatusBadRequest)
+		renderNewPostForm(w, r, "Title must be 50 characters or less.", title, content, categories)
+		return
+	}
+	if len([]rune(content)) > 500 {
+		w.WriteHeader(http.StatusBadRequest)
+		renderNewPostForm(w, r, "Content must be 500 characters or less.", title, content, categories)
+		return
+	}
+
 	query := `INSERT INTO posts (user_id,title, content) VALUES (?, ?, ?)`
 	var result sql.Result
 	result, err = db.DB.Exec(query, userID, title, content)

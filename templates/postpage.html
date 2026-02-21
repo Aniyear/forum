@@ -79,7 +79,7 @@
 
         <form method="POST" action="/comment/create" class="mb-4 flex gap-2">
             <input type="hidden" name="post_id" value="{{.Post.ID}}">
-            <textarea name="content" class="flex-grow p-2 text-sm" placeholder="Write a comment..." rows="2"></textarea>
+            <textarea name="content" class="flex-grow p-2 text-sm" placeholder="Write a comment..." rows="2" maxlength="100"></textarea>
             <button type="submit" class="btn btn-primary btn-sm">Post</button>
         </form>
 

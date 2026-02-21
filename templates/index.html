@@ -73,7 +73,7 @@
                         </div>
 
                         <div class="post-content mb-4">
-                            <p>{{.Content}}</p>
+                            <p>{{truncate .Content 200}}</p>
                         </div>
 
                         {{if .Categories}}
