@@ -1,0 +1,6 @@
+.git
+.idea
+forum.db
+forum.db-journal
+.gitignore
+README.md

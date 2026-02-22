@@ -64,7 +64,7 @@ func InitTemplates() {
 	Index = parseWithFuncs("templates/base.html", "templates/index.html")
 	Login = parseWithFuncs("templates/base.html", "templates/login.html")
 	Register = parseWithFuncs("templates/base.html", "templates/register.html")
-	NewPost = parseWithFuncs("templates/base.html", "templates/newpost.html")
+	NewPost = parseWithFuncs("templates/base.html", "templates/newPost.html")
 	Profile = parseWithFuncs("templates/base.html", "templates/profile.html")
 	Error = parseWithFuncs("templates/base.html", "templates/error.html")
 	PostPage = parseWithFuncs("templates/base.html", "templates/postpage.html")
