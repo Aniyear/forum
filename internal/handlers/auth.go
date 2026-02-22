@@ -5,9 +5,38 @@ import (
 	"forum/internal/session"
 	"forum/internal/web"
 	"net/http"
+	"unicode"
 
 	"golang.org/x/crypto/bcrypt"
 )
+
+func validatePassword(password string) string {
+	if len(password) < 8 {
+		return "Password must be at least 8 characters long."
+	}
+	var hasUpper, hasLower, hasNumber bool
+	for _, c := range password {
+		if unicode.IsUpper(c) {
+			hasUpper = true
+		}
+		if unicode.IsLower(c) {
+			hasLower = true
+		}
+		if unicode.IsNumber(c) {
+			hasNumber = true
+		}
+	}
+	if !hasUpper {
+		return "Password must contain at least one uppercase letter."
+	}
+	if !hasLower {
+		return "Password must contain at least one lowercase letter."
+	}
+	if !hasNumber {
+		return "Password must contain at least one number."
+	}
+	return ""
+}
 
 func Register(w http.ResponseWriter, r *http.Request) {
 
@@ -33,6 +62,11 @@ func Register(w http.ResponseWriter, r *http.Request) {
 
 	if email == "" || username == "" || password == "" {
 		renderError(w, r, http.StatusBadRequest, "All fields are required. Please fill in email, username, and password.")
+		return
+	}
+
+	if pwdError := validatePassword(password); pwdError != "" {
+		renderError(w, r, http.StatusBadRequest, pwdError)
 		return
 	}
 
