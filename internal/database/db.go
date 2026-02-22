@@ -56,11 +56,16 @@ func createTables() {
 
 	seedCategories := `
 	INSERT OR IGNORE INTO categories (name) VALUES
-		('Go'),
-		('Backend'),
-		('Frontend'),
-		('Database'),
-		('DevOps');
+		('General'),
+		('Technology'),
+		('Gaming'),
+		('News'),
+		('Education'),
+		('Science'),
+		('Sports'),
+		('Music'),
+		('Movies & TV'),
+		('Memes & Fun');
 	`
 
 	postCategoryTable := `
