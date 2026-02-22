@@ -90,11 +90,11 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	email := r.FormValue("email")
+	identifier := r.FormValue("identifier")
 	password := r.FormValue("password")
 
-	if email == "" || password == "" {
-		renderError(w, r, http.StatusBadRequest, "Please provide both email and password.")
+	if identifier == "" || password == "" {
+		renderError(w, r, http.StatusBadRequest, "Please provide your email/username and password.")
 		return
 	}
 
@@ -104,12 +104,12 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	query := `
 		SELECT id, password
 		FROM users
-		WHERE email = ?
+		WHERE email = ? OR username = ?
 		`
 
-	err = db.DB.QueryRow(query, email).Scan(&userID, &hashedPassword)
+	err = db.DB.QueryRow(query, identifier, identifier).Scan(&userID, &hashedPassword)
 	if err != nil {
-		renderError(w, r, http.StatusUnauthorized, "Invalid email or password. Please try again.")
+		renderError(w, r, http.StatusUnauthorized, "Invalid email/username or password. Please try again.")
 		return
 	}
 

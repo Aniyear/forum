@@ -192,6 +192,16 @@ textarea:focus {
   box-shadow: var(--shadow-md);
 }
 
+/* Auth pages (login / register) */
+.auth-container {
+  max-width: 480px;
+  margin: 2rem auto;
+  width: 100%;
+}
+
+.auth-container .card {
+  padding: 2rem;
+}
 .card-header {
   display: flex;
   justify-content: space-between;
