@@ -380,6 +380,7 @@ footer {
 
 .flex-grow {
   flex-grow: 1;
+  max-width: 750px;
 }
 
 .text-xs {
@@ -637,10 +638,6 @@ footer {
 
 .pt-4 {
   padding-top: 1rem;
-}
-
-.flex-grow {
-  flex-grow: 1;
 }
 
 .mr-2 {
