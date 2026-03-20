@@ -44,7 +44,8 @@ Access the application at `http://localhost:8080`.
 
 1. Install dependencies:
    ```bash
-   go mod download
+   go mod init forum
+   go mod tidy
    ```
 
 2. Run the server:
